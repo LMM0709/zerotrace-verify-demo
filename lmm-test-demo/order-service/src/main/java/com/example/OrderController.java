@@ -29,7 +29,7 @@ public class OrderController {
             Map.class
         );
 
-        String name = userResult != null ? userResult.get("name") : null;
+        String name = (userResult != null) ? userResult.get("name") : null;
 
         // 构建返回结果
         Map<String, Object> response = new LinkedHashMap<>();

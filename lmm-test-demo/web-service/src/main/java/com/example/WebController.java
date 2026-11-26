@@ -27,7 +27,6 @@ public class WebController {
     public Map<String, String> queryZero() {
         logger.info("web service queryZero called, query self only");
 
-        // 调用 user 服务
         Map<String, String> userResult = new HashMap<>();
         userResult.put("message", "web service queryZero called, query self only");
 
@@ -41,12 +40,14 @@ public class WebController {
     public Map<String, String> userOne() {
         logger.info("web service userOne called, calling user service");
 
-        // 调用 user 服务
         Map<String, String> userResult = restTemplate.getForObject(
             userServiceUrl + "/api/userquery/user",
             Map.class
         );
 
+        if (userResult == null) {
+            throw new RuntimeException("user service returned null");
+        }
         return userResult;
     }
 
@@ -58,23 +59,20 @@ public class WebController {
     public Map<String, Object> queryOrder() {
         logger.info("web service called, calling user and order services");
 
-        // 调用 user 服务
         Map<String, String> userResult = restTemplate.getForObject(
             userServiceUrl + "/api/userquery/user",
             Map.class
         );
 
-        // 调用 order 服务
         Map<String, String> orderResult = restTemplate.getForObject(
             orderServiceUrl + "/api/orderquery/order",
             Map.class
         );
 
-        // 组合返回结果
         Map<String, Object> response = new HashMap<>();
-        response.put("user", userResult);
-        response.put("order", orderResult);
-        response.put("name", userResult.get("name"));
+        response.put("user", userResult != null ? userResult : new HashMap<>());
+        response.put("order", orderResult != null ? orderResult : new HashMap<>());
+        response.put("name", (userResult != null) ? userResult.get("name") : null);
         return response;
     }
 
@@ -82,28 +80,24 @@ public class WebController {
     public Map<String, Object> queryOrderError(@RequestParam(required = false, defaultValue = "false") Boolean response) {
         logger.info("web service error endpoint called, response={}, calling user service", response);
 
-        // 调用 user 服务
         Map<String, String> userResult = restTemplate.getForObject(
             userServiceUrl + "/api/userquery/user",
             Map.class
         );
 
-        // 根据 response 参数决定调用哪个 order 接口
         String orderUrl = response
             ? orderServiceUrl + "/api/orderquery/order"
             : orderServiceUrl + "/api/orderquery/order/error";
 
-        // 调用 order 服务
         Map<String, String> orderResult = restTemplate.getForObject(
             orderUrl,
             Map.class
         );
 
-        // 组合返回结果
         Map<String, Object> result = new HashMap<>();
-        result.put("user", userResult);
-        result.put("order", orderResult);
-        result.put("name", userResult.get("name"));
+        result.put("user", userResult != null ? userResult : new HashMap<>());
+        result.put("order", orderResult != null ? orderResult : new HashMap<>());
+        result.put("name", (userResult != null) ? userResult.get("name") : null);
         return result;
     }
 }

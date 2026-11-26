@@ -5,6 +5,19 @@ metadata:
   name: lmm-grpc-demo
 
 ---
+# OTLP 采集端地址（与 deepflow-otel-grpc-demo 保持一致）
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: otel-endpoint-config
+  namespace: lmm-grpc-demo
+  labels:
+    app: otel-endpoint-config
+    component: otel-endpoint-config
+data:
+  OTEL_EXPORTER_OTLP_TRACES_ENDPOINT: http://otel-agent.open-telemetry:4317
+
+---
 # User Service Deployment（仅 gRPC 9091）
 apiVersion: apps/v1
 kind: Deployment
@@ -38,11 +51,13 @@ spec:
         env:
         - name: TZ
           value: Asia/Shanghai
-        readinessProbe:
-          tcpSocket:
-            port: grpc
-          initialDelaySeconds: 10
-          periodSeconds: 10
+        - name: OTEL_EXPORTER_OTLP_TRACES_ENDPOINT
+          valueFrom:
+            configMapKeyRef:
+              name: otel-endpoint-config
+              key: OTEL_EXPORTER_OTLP_TRACES_ENDPOINT
+        - name: OTEL_RESOURCE_ATTRIBUTES
+          value: service.name=user-service
 
 ---
 # User Service
@@ -96,11 +111,13 @@ spec:
           value: Asia/Shanghai
         - name: USER_SERVICE_GRPC_ADDR
           value: user-service:9091
-        readinessProbe:
-          tcpSocket:
-            port: grpc
-          initialDelaySeconds: 10
-          periodSeconds: 10
+        - name: OTEL_EXPORTER_OTLP_TRACES_ENDPOINT
+          valueFrom:
+            configMapKeyRef:
+              name: otel-endpoint-config
+              key: OTEL_EXPORTER_OTLP_TRACES_ENDPOINT
+        - name: OTEL_RESOURCE_ATTRIBUTES
+          value: service.name=order-service
 
 ---
 # Order Service
@@ -155,12 +172,13 @@ spec:
           value: user-service:9091
         - name: ORDER_SERVICE_GRPC_ADDR
           value: order-service:9092
-        readinessProbe:
-          httpGet:
-            path: /api/webquery/queryZero
-            port: 9090
-          initialDelaySeconds: 15
-          periodSeconds: 10
+        - name: OTEL_EXPORTER_OTLP_TRACES_ENDPOINT
+          valueFrom:
+            configMapKeyRef:
+              name: otel-endpoint-config
+              key: OTEL_EXPORTER_OTLP_TRACES_ENDPOINT
+        - name: OTEL_RESOURCE_ATTRIBUTES
+          value: service.name=web-service
 
 ---
 # Web Service

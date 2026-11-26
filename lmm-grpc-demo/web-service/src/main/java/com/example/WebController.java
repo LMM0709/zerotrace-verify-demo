@@ -82,6 +82,26 @@ public class WebController {
         return result;
     }
 
+    /**
+     * 按 id 查询用户，再根据 required 决定调用订单正常接口还是出错接口，
+     * 返回结构与 /api/webquery/orderTwoError 保持一致。
+     */
+    @GetMapping("/api/webquery/userandorder")
+    public Map<String, Object> userAndOrder(@RequestParam(defaultValue = "1") String id,
+                                            @RequestParam(defaultValue = "true") Boolean required) {
+        logger.info("web service userandorder called, id={}, required={}, calling user and order services", id, required);
+
+      
+        OrderReply orderResult = required
+                ? orderGrpcClient.getOrder("1")
+                : orderGrpcClient.getOrderError("1");
+
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("order", toMap(orderResult));
+        result.put("name", orderResult.getName());
+        return result;
+    }
+
     private static Map<String, String> toMap(UserReply reply) {
         Map<String, String> map = new LinkedHashMap<>();
         map.put("id", reply.getId());

@@ -2,6 +2,7 @@ package com.example;
 
 import org.aspectj.lang.JoinPoint;
 import org.aspectj.lang.annotation.AfterReturning;
+import org.aspectj.lang.annotation.AfterThrowing;
 import org.aspectj.lang.annotation.Aspect;
 import org.aspectj.lang.annotation.Before;
 import org.aspectj.lang.annotation.Pointcut;
@@ -13,7 +14,6 @@ import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
 import javax.servlet.http.HttpServletRequest;
-import java.util.Arrays;
 
 @Aspect
 @Component
@@ -62,5 +62,28 @@ public class RequestLoggingAspect {
         String className = joinPoint.getTarget().getClass().getSimpleName();
 
         logger.info("[{}] <<< 方法出口 - 类: {}, 方法: {}, API路径: {}, 耗时: {}ms", start, className, methodName, apiPath, duration);
+    }
+
+    @AfterThrowing(pointcut = "controllerMethods()", throwing = "ex")
+    public void logException(JoinPoint joinPoint, Throwable ex) {
+        Long start = startTime.get();
+        if (start != null) {
+            long duration = System.currentTimeMillis() - start;
+            startTime.remove();
+
+            ServletRequestAttributes attributes = (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
+            String apiPath = "";
+            if (attributes != null) {
+                HttpServletRequest request = attributes.getRequest();
+                apiPath = request.getRequestURI();
+            }
+
+            MethodSignature signature = (MethodSignature) joinPoint.getSignature();
+            String methodName = signature.getMethod().getName();
+            String className = joinPoint.getTarget().getClass().getSimpleName();
+
+            logger.info("[{}] !!! 方法异常 - 类: {}, 方法: {}, API路径: {}, 耗时: {}ms, 异常: {}",
+                start, className, methodName, apiPath, duration, ex.getMessage());
+        }
     }
 }
