@@ -56,8 +56,26 @@ spec:
             configMapKeyRef:
               name: otel-endpoint-config
               key: OTEL_EXPORTER_OTLP_TRACES_ENDPOINT
+        - name: POD_NAME
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.name
+        - name: POD_IP
+          valueFrom:
+            fieldRef:
+              fieldPath: status.podIP
         - name: OTEL_RESOURCE_ATTRIBUTES
-          value: service.name=user-service
+          value: service.name=user-service,app.host.ip=$(POD_IP),service.instance.id=$(POD_NAME),k8s.namespace.name=lmm-grpc-demo
+        - name: OTEL_TRACES_EXPORTER
+          value: otlp
+        - name: OTEL_METRICS_EXPORTER
+          value: none
+        - name: OTEL_LOGS_EXPORTER
+          value: none
+        - name: OTEL_EXPORTER_OTLP_PROTOCOL
+          value: grpc
+        - name: OTEL_INSTRUMENTATION_GRPC_ENABLED
+          value: "false"
 
 ---
 # User Service
@@ -116,8 +134,26 @@ spec:
             configMapKeyRef:
               name: otel-endpoint-config
               key: OTEL_EXPORTER_OTLP_TRACES_ENDPOINT
+        - name: POD_NAME
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.name
+        - name: POD_IP
+          valueFrom:
+            fieldRef:
+              fieldPath: status.podIP
         - name: OTEL_RESOURCE_ATTRIBUTES
-          value: service.name=order-service
+          value: service.name=order-service,app.host.ip=$(POD_IP),service.instance.id=$(POD_NAME),k8s.namespace.name=lmm-grpc-demo
+        - name: OTEL_TRACES_EXPORTER
+          value: otlp
+        - name: OTEL_METRICS_EXPORTER
+          value: none
+        - name: OTEL_LOGS_EXPORTER
+          value: none
+        - name: OTEL_EXPORTER_OTLP_PROTOCOL
+          value: grpc
+        - name: OTEL_INSTRUMENTATION_GRPC_ENABLED
+          value: "false"
 
 ---
 # Order Service
@@ -177,8 +213,26 @@ spec:
             configMapKeyRef:
               name: otel-endpoint-config
               key: OTEL_EXPORTER_OTLP_TRACES_ENDPOINT
+        - name: POD_NAME
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.name
+        - name: POD_IP
+          valueFrom:
+            fieldRef:
+              fieldPath: status.podIP
         - name: OTEL_RESOURCE_ATTRIBUTES
-          value: service.name=web-service
+          value: service.name=web-service,app.host.ip=$(POD_IP),service.instance.id=$(POD_NAME),k8s.namespace.name=lmm-grpc-demo
+        - name: OTEL_TRACES_EXPORTER
+          value: otlp
+        - name: OTEL_METRICS_EXPORTER
+          value: none
+        - name: OTEL_LOGS_EXPORTER
+          value: none
+        - name: OTEL_EXPORTER_OTLP_PROTOCOL
+          value: grpc
+        - name: OTEL_INSTRUMENTATION_GRPC_ENABLED
+          value: "false"
 
 ---
 # Web Service

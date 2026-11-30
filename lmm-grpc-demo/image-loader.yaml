@@ -21,6 +21,10 @@ spec:
       mountPath: /host-usr-bin
     - name: lib64
       mountPath: /lib64
+    - name: host-lib
+      mountPath: /lib/x86_64-linux-gnu
+    - name: host-usr-lib
+      mountPath: /usr/lib/x86_64-linux-gnu
   volumes:
   - name: tar-files
     hostPath:
@@ -34,3 +38,9 @@ spec:
   - name: lib64
     hostPath:
       path: /lib64
+  - name: host-lib
+    hostPath:
+      path: /lib/x86_64-linux-gnu
+  - name: host-usr-lib
+    hostPath:
+      path: /usr/lib/x86_64-linux-gnu
