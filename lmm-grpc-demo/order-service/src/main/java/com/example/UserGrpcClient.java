@@ -25,11 +25,13 @@ public class UserGrpcClient {
     private final ManagedChannel channel;
     private final UserServiceGrpc.UserServiceBlockingStub stub;
 
-    public UserGrpcClient(
+
+    /*public UserGrpcClient(
             @Value("${user.service.grpc-address:localhost:9091}") String address,
-            GrpcClientMessageSizeInterceptor tracingInterceptor) {
+            GrpcClientMessageSizeInterceptor tracingInterceptor) */
+    public UserGrpcClient(@Value("${user.service.grpc-address:localhost:9091}") String address){
         this.channel = ManagedChannelBuilder.forTarget(address)
-                .intercept(tracingInterceptor)
+                //.intercept(tracingInterceptor)
                 .usePlaintext()
                 .build();
         this.stub = UserServiceGrpc.newBlockingStub(channel);

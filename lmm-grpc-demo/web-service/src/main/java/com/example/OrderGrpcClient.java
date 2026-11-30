@@ -25,11 +25,12 @@ public class OrderGrpcClient {
     private final ManagedChannel channel;
     private final OrderServiceGrpc.OrderServiceBlockingStub stub;
 
-    public OrderGrpcClient(
+    /*public OrderGrpcClient(
             @Value("${order.service.grpc-address:localhost:9092}") String address,
-            GrpcClientMessageSizeInterceptor tracingInterceptor) {
+            GrpcClientMessageSizeInterceptor tracingInterceptor) */     
+     public OrderGrpcClient(@Value("${order.service.grpc-address:localhost:9092}") String address) {
         this.channel = ManagedChannelBuilder.forTarget(address)
-                .intercept(tracingInterceptor)
+                //.intercept(tracingInterceptor)
                 .usePlaintext()
                 .build();
         this.stub = OrderServiceGrpc.newBlockingStub(channel);
