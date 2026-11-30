@@ -21,13 +21,16 @@ public class UserGrpcService extends UserServiceGrpc.UserServiceImplBase {
 
     @Override
     public void getUser(GetUserRequest request, StreamObserver<UserReply> responseObserver) {
-        logger.info("user service gRPC GetUser called, id={}", request.getId());
+        long start = System.currentTimeMillis();
+        logger.info("[TIMING] user-service recv gRPC request: UserService/GetUser id={}", request.getId());
 
         UserReply reply = UserReply.newBuilder()
                 .setId(DEFAULT_USER_ID)
                 .setName(DEFAULT_USER_NAME)
                 .build();
 
+        logger.info("[TIMING] user-service send gRPC response: UserService/GetUser cost={}ms",
+                System.currentTimeMillis() - start);
         responseObserver.onNext(reply);
         responseObserver.onCompleted();
     }

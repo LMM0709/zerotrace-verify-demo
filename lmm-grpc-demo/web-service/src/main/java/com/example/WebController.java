@@ -43,9 +43,14 @@ public class WebController {
      */
     @GetMapping("/api/webquery/userOne")
     public Map<String, String> userOne() {
-        logger.info("web service userOne called, calling user service");
+        long start = System.currentTimeMillis();
+        logger.info("[TIMING] web-service recv HTTP request: GET /api/webquery/userOne");
 
-        return toMap(userGrpcClient.getUser("1"));
+        Map<String, String> result = toMap(userGrpcClient.getUser("1"));
+
+        logger.info("[TIMING] web-service send HTTP response: GET /api/webquery/userOne, cost={}ms",
+                System.currentTimeMillis() - start);
+        return result;
     }
 
     /**
@@ -89,9 +94,10 @@ public class WebController {
     @GetMapping("/api/webquery/userandorder")
     public Map<String, Object> userAndOrder(@RequestParam(defaultValue = "1") String id,
                                             @RequestParam(defaultValue = "true") Boolean required) {
-        logger.info("web service userandorder called, id={}, required={}, calling user and order services", id, required);
+        long start = System.currentTimeMillis();
+        logger.info("[TIMING] web-service recv HTTP request: GET /api/webquery/userandorder id={}, required={}",
+                id, required);
 
-      
         OrderReply orderResult = required
                 ? orderGrpcClient.getOrder("1")
                 : orderGrpcClient.getOrderError("1");
@@ -99,6 +105,8 @@ public class WebController {
         Map<String, Object> result = new LinkedHashMap<>();
         result.put("order", toMap(orderResult));
         result.put("name", orderResult.getName());
+        logger.info("[TIMING] web-service send HTTP response: GET /api/webquery/userandorder, cost={}ms",
+                System.currentTimeMillis() - start);
         return result;
     }
 

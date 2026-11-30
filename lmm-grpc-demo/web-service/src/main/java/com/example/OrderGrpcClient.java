@@ -5,6 +5,8 @@ import com.example.grpc.OrderReply;
 import com.example.grpc.OrderServiceGrpc;
 import io.grpc.ManagedChannel;
 import io.grpc.ManagedChannelBuilder;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
@@ -17,6 +19,7 @@ import java.util.concurrent.TimeUnit;
 @Component
 public class OrderGrpcClient {
 
+    private static final Logger logger = LoggerFactory.getLogger(OrderGrpcClient.class);
     private static final long DEADLINE_SECONDS = 3L;
 
     private final ManagedChannel channel;
@@ -30,8 +33,15 @@ public class OrderGrpcClient {
     }
 
     public OrderReply getOrder(String orderId) {
-        return stub.withDeadlineAfter(DEADLINE_SECONDS, TimeUnit.SECONDS)
+        long start = System.currentTimeMillis();
+        logger.info("[TIMING] web-service send gRPC request: OrderService/GetOrder order_id={}", orderId);
+
+        OrderReply reply = stub.withDeadlineAfter(DEADLINE_SECONDS, TimeUnit.SECONDS)
                 .getOrder(GetOrderRequest.newBuilder().setOrderId(orderId).build());
+
+        logger.info("[TIMING] web-service recv gRPC response: OrderService/GetOrder order_id={}, rtt={}ms",
+                orderId, System.currentTimeMillis() - start);
+        return reply;
     }
 
     /**
@@ -39,8 +49,15 @@ public class OrderGrpcClient {
      * gRPC 错误会以 StatusRuntimeException 抛出。
      */
     public OrderReply getOrderError(String orderId) {
-        return stub.withDeadlineAfter(DEADLINE_SECONDS, TimeUnit.SECONDS)
+        long start = System.currentTimeMillis();
+        logger.info("[TIMING] web-service send gRPC request: OrderService/GetOrderError order_id={}", orderId);
+
+        OrderReply reply = stub.withDeadlineAfter(DEADLINE_SECONDS, TimeUnit.SECONDS)
                 .getOrderError(GetOrderRequest.newBuilder().setOrderId(orderId).build());
+
+        logger.info("[TIMING] web-service recv gRPC response: OrderService/GetOrderError order_id={}, rtt={}ms",
+                orderId, System.currentTimeMillis() - start);
+        return reply;
     }
 
     @PreDestroy

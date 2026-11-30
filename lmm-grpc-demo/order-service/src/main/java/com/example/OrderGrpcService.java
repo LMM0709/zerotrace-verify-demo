@@ -30,7 +30,8 @@ public class OrderGrpcService extends OrderServiceGrpc.OrderServiceImplBase {
 
     @Override
     public void getOrder(GetOrderRequest request, StreamObserver<OrderReply> responseObserver) {
-        logger.info("order service gRPC GetOrder called, calling user service via gRPC");
+        long start = System.currentTimeMillis();
+        logger.info("[TIMING] order-service recv gRPC request: OrderService/GetOrder order_id={}", request.getOrderId());
 
         String name = userGrpcClient.getUser("1").getName();
 
@@ -40,16 +41,23 @@ public class OrderGrpcService extends OrderServiceGrpc.OrderServiceImplBase {
                 .setName(name)
                 .build();
 
+        logger.info("[TIMING] order-service send gRPC response: OrderService/GetOrder cost={}ms",
+                System.currentTimeMillis() - start);
         responseObserver.onNext(reply);
         responseObserver.onCompleted();
     }
 
     @Override
     public void getOrderError(GetOrderRequest request, StreamObserver<OrderReply> responseObserver) {
+        long start = System.currentTimeMillis();
+        logger.info("[TIMING] order-service recv gRPC request: OrderService/GetOrderError order_id={}", request.getOrderId());
+
         // 与原实现一致：先调用 user 服务，再抛错
         String name = userGrpcClient.getUser("1").getName();
         logger.info("order service gRPC GetOrderError called, user name={}, throwing error", name);
 
+        logger.info("[TIMING] order-service send gRPC error: OrderService/GetOrderError status=INTERNAL cost={}ms",
+                System.currentTimeMillis() - start);
         responseObserver.onError(Status.INTERNAL
                 .withDescription(ERROR_MESSAGE)
                 .asRuntimeException());
